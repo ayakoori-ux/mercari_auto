@@ -1,0 +1,22 @@
+# 仮想環境
+.venv/
+
+# 秘密情報（絶対にGitに上げない）
+.env
+credentials.json
+
+# Python
+__pycache__/
+*.pyc
+
+# 画像（個人の商品写真）
+images/
+
+# 背景除去モデル（自動ダウンロード）
+models/
+
+# 画像検索の利用回数の記録など
+logs/
+
+# 出品した商品のページ（商品写真を含む）
+listings/

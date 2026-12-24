@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダミー出品画面（テスト用）</title>
+<style>
+  :root { --accent: #e7362d; --border: #ddd; --muted: #666; --bg: #f5f5f5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; background: var(--bg); color: #222; }
+  header { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 16px; font-weight: bold; }
+  header small { color: var(--muted); font-weight: normal; margin-left: 8px; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; text-align: center; margin: 8px 0 16px; }
+  section { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 15px; color: var(--muted); margin: 0 0 12px; }
+  label { display: block; font-weight: bold; font-size: 14px; margin: 14px 0 6px; }
+  .req { background: var(--accent); color: #fff; font-size: 11px; padding: 1px 5px; border-radius: 2px; margin-left: 6px; }
+  input[type=text], input[type=number], textarea, select {
+    width: 100%; padding: 10px; font-size: 15px; border: 1px solid var(--border); border-radius: 4px; background: #fff;
+  }
+  textarea { min-height: 160px; resize: vertical; }
+  .count { text-align: right; font-size: 12px; color: var(--muted); }
+  .drop { border: 2px dashed var(--border); border-radius: 4px; padding: 20px; text-align: center; color: var(--muted); cursor: pointer; }
+  .previews { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+  .previews img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--border); border-radius: 2px; }
+  .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 14px; }
+  .price-input { display: flex; align-items: center; gap: 8px; }
+  .price-input span { font-size: 18px; }
+  .price-input input { text-align: right; }
+  button.submit { width: 100%; padding: 14px; font-size: 16px; font-weight: bold; color: #fff; background: var(--accent); border: 0; border-radius: 4px; cursor: pointer; }
+  .error { color: var(--accent); font-size: 13px; margin-top: 4px; min-height: 1em; }
+  /* 出品した商品のページ */
+  #item-page { max-width: 960px; margin: 0 auto; padding: 16px; }
+  .done-banner { background: #fff4e5; border: 1px solid #f5c27a; border-radius: 4px; padding: 10px 14px; font-size: 14px; margin-bottom: 16px; }
+  .item-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; background: #fff; border-radius: 4px; padding: 24px; }
+  @media (max-width: 760px) { .item-layout { grid-template-columns: 1fr; } }
+  .main-photo { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fafafa; border-radius: 4px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .thumbs img { width: 64px; height: 64px; object-fit: cover; border: 2px solid transparent; border-radius: 4px; cursor: pointer; }
+  .thumbs img:hover { border-color: var(--accent); }
+  .item-title { font-size: 22px; margin: 0 0 8px; line-height: 1.4; text-align: left; }
+  .item-price { font-size: 30px; font-weight: bold; margin: 8px 0 2px; }
+  .item-price small { font-size: 13px; font-weight: normal; color: var(--muted); margin-left: 6px; }
+  .buy { width: 100%; padding: 14px; margin: 16px 0; font-size: 16px; font-weight: bold; color: #fff; background: var(--accent); border: 0; border-radius: 4px; opacity: .5; }
+  .item-section h3 { font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin: 24px 0 10px; }
+  .item-desc { white-space: pre-wrap; font-size: 14px; line-height: 1.7; }
+  .item-info { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .item-info th { text-align: left; color: var(--muted); font-weight: normal; width: 40%; padding: 8px 0; border-bottom: 1px solid #eee; }
+  .item-info td { padding: 8px 0; border-bottom: 1px solid #eee; }
+</style>
+</head>
+<body>
+<header>ダミー出品画面<small>テスト用・実在のサービスとは無関係です</small></header>
+<main>
+  <h1>商品の情報を入力</h1>
+  <form id="listing-form" novalidate>
+    <section>
+      <h2>出品画像 <span class="req">必須</span>（最大10枚）</h2>
+      <label class="drop" for="image-input">クリックして画像を選択</label>
+      <input type="file" id="image-input" name="images" accept="image/*" multiple hidden>
+      <div class="previews" id="previews"></div>
+      <div class="error" data-for="images"></div>
+    </section>
+
+    <section>
+      <h2>商品の詳細</h2>
+      <label for="category">カテゴリー<span class="req">必須</span></label>
+      <select id="category" name="category">
+        <option value="">選択してください</option>
+        <option>レディース</option><option>メンズ</option><option>ベビー・キッズ</option>
+        <option>インテリア・住まい・小物</option><option>本・音楽・ゲーム</option>
+        <option>おもちゃ・ホビー・グッズ</option><option>コスメ・香水・美容</option>
+        <option>家電・スマホ・カメラ</option><option>スポーツ・レジャー</option>
+        <option>ハンドメイド</option><option>チケット</option><option>自動車・オートバイ</option>
+        <option>その他</option>
+      </select>
+      <div class="error" data-for="category"></div>
+
+      <label for="condition">商品の状態<span class="req">必須</span></label>
+      <select id="condition" name="condition">
+        <option value="">選択してください</option>
+        <option>新品、未使用</option><option>未使用に近い</option><option>目立った傷や汚れなし</option>
+        <option>やや傷や汚れあり</option><option>傷や汚れあり</option><option>全体的に状態が悪い</option>
+      </select>
+      <div class="error" data-for="condition"></div>
+    </section>
+
+    <section>
+      <h2>商品名と説明</h2>
+      <label for="item-name">商品名<span class="req">必須</span></label>
+      <input type="text" id="item-name" name="name" maxlength="40">
+      <div class="count"><span id="name-count">0</span> / 40</div>
+      <div class="error" data-for="name"></div>
+
+      <label for="description">商品の説明<span class="req">必須</span></label>
+      <textarea id="description" name="description" maxlength="1000"></textarea>
+      <div class="count"><span id="desc-count">0</span> / 1000</div>
+      <div class="error" data-for="description"></div>
+    </section>
+
+    <section>
+      <h2>配送について</h2>
+      <label for="shipping-payer">配送料の負担<span class="req">必須</span></label>
+      <select id="shipping-payer" name="shippingPayer">
+        <option value="">選択してください</option>
+        <option>送料込み（出品者負担）</option><option>着払い（購入者負担）</option>
+      </select>
+      <div class="error" data-for="shippingPayer"></div>
+
+      <label for="shipping-from">発送元の地域<span class="req">必須</span></label>
+      <select id="shipping-from" name="shippingFrom"><option value="">選択してください</option></select>
+      <div class="error" data-for="shippingFrom"></div>
+
+      <label for="days-to-ship">発送までの日数<span class="req">必須</span></label>
+      <select id="days-to-ship" name="daysToShip">
+        <option value="">選択してください</option>
+        <option>1~2日で発送</option><option>2~3日で発送</option><option>4~7日で発送</option>
+      </select>
+      <div class="error" data-for="daysToShip"></div>
+    </section>
+
+    <section>
+      <h2>販売価格（300〜9,999,999円）</h2>
+      <div class="price-row">
+        <b>販売価格<span class="req">必須</span></b>
+        <div class="price-input"><span>¥</span><input type="number" id="price" name="price" min="300" max="9999999" placeholder="0"></div>
+      </div>
+      <div class="error" data-for="price"></div>
+      <div class="price-row"><span>販売手数料 (10%)</span><span id="fee">-</span></div>
+      <div class="price-row"><b>販売利益</b><b id="profit">-</b></div>
+    </section>
+
+    <button type="submit" class="submit" id="submit-button">出品する</button>
+  </form>
+</main>
+
+<!-- 出品後に表示する商品ページ（ダミー） -->
+<section id="item-page" hidden></section>
+
+<script>
+  const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+  const $ = (id) => document.getElementById(id);
+  const form = $("listing-form");
+  PREFS.forEach((p) => $("shipping-from").add(new Option(p, p)));
+
+  // 画像は data URL で持つ（保存した商品ページを、ブラウザを閉じた後も見られるように）
+  let imagesReady = Promise.resolve([]);
+  const readAsDataURL = (f) => new Promise((ok, ng) => {
+    const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ng; r.readAsDataURL(f);
+  });
+  $("image-input").addEventListener("change", (e) => {
+    const files = [...e.target.files].slice(0, 10);
+    imagesReady = Promise.all(files.map(readAsDataURL));
+    imagesReady.then((urls) => {
+      const box = $("previews");
+      box.innerHTML = "";
+      urls.forEach((u) => { const img = document.createElement("img"); img.src = u; box.appendChild(img); });
+    });
+  });
+
+  // 要素を作る小さな関数（文字は textContent で入れるので、商品名などに記号があっても安全）
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    children.forEach((c) => node.append(c));
+    return node;
+  };
+
+  function showItemPage(data, imageUrls) {
+    const id = "m" + Date.now().toString().slice(-10);
+    const listedAt = new Date().toLocaleString("ja-JP");
+    const main = el("img", { className: "main-photo", id: "main-photo", src: imageUrls[0], alt: data.name });
+    const thumbs = el("div", { className: "thumbs" });
+    imageUrls.forEach((u) => {
+      const t = el("img", { src: u, alt: "" });
+      // 保存したページでも動くように、クリック処理は属性で書く
+      t.setAttribute("onclick", "document.getElementById('main-photo').src = this.src");
+      thumbs.append(t);
+    });
+    const rows = [
+      ["カテゴリー", data.category], ["商品の状態", data.condition], ["配送料の負担", data.shippingPayer],
+      ["発送元の地域", data.shippingFrom], ["発送までの日数", data.daysToShip],
+      ["出品ID", id], ["出品日時", listedAt],
+    ];
+    const info = el("table", { className: "item-info" },
+      ...rows.map(([k, v]) => el("tr", {}, el("th", { textContent: k }), el("td", { textContent: v }))));
+    const page = $("item-page");
+    page.replaceChildren(
+      el("div", { className: "done-banner",
+        textContent: "出品が完了しました（ダミー画面です。実際には出品されていません）" }),
+      el("div", { className: "item-layout" },
+        el("div", {}, main, thumbs),
+        el("div", {},
+          el("h1", { className: "item-title", textContent: data.name }),
+          el("div", { className: "item-price" }, `¥${data.price.toLocaleString()}`,
+            el("small", { textContent: data.shippingPayer.startsWith("送料込み") ? "（税込）送料込み" : "（税込）着払い" })),
+          el("button", { className: "buy", disabled: true, textContent: "購入手続きへ（ダミー）" }),
+          el("div", { className: "item-section" }, el("h3", { textContent: "商品の説明" }),
+            el("div", { className: "item-desc", textContent: data.description })),
+          el("div", { className: "item-section" }, el("h3", { textContent: "商品の情報" }), info))),
+    );
+    document.querySelector("main").hidden = true;
+    page.hidden = false;
+    document.title = `${data.name} | ダミー出品画面`;
+    location.hash = "item-" + id;
+    window.scrollTo(0, 0);
+    return id;
+  }
+
+  $("item-name").addEventListener("input", (e) => ($("name-count").textContent = e.target.value.length));
+  $("description").addEventListener("input", (e) => ($("desc-count").textContent = e.target.value.length));
+
+  $("price").addEventListener("input", (e) => {
+    const v = parseInt(e.target.value, 10);
+    const ok = v >= 300 && v <= 9999999;
+    const fee = Math.floor(v * 0.1);
+    $("fee").textContent = ok ? `¥${fee.toLocaleString()}` : "-";
+    $("profit").textContent = ok ? `¥${(v - fee).toLocaleString()}` : "-";
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    const files = $("image-input").files;
+    const errors = {};
+    if (files.length === 0) errors.images = "画像を1枚以上選択してください";
+    if (files.length > 10) errors.images = "画像は10枚までです";
+    ["category","condition","name","description","shippingPayer","shippingFrom","daysToShip"]
+      .forEach((k) => { if (!String(data[k] || "").trim()) errors[k] = "入力してください"; });
+    const price = parseInt(data.price, 10);
+    if (!(price >= 300 && price <= 9999999)) errors.price = "300〜9,999,999円で入力してください";
+
+    document.querySelectorAll(".error").forEach((el) => (el.textContent = errors[el.dataset.for] || ""));
+    if (Object.keys(errors).length) return;
+
+    delete data.images;
+    data.price = price;
+    const id = showItemPage(data, await imagesReady);
+    document.body.dataset.listingId = id;
+    document.body.dataset.submitted = "true";  // 自動化スクリプトが完了を確認するための目印
+  });
+</script>
+</body>
+</html>
